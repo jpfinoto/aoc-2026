@@ -5,7 +5,7 @@ pub type Day = usize;
 pub type Part = usize;
 pub type SolverMap = HashMap<(Day, Part), Box<dyn Fn(&PuzzleInput) -> Option<String>>>;
 
-pub const CURRENT_YEAR: u32 = 2025;
+pub const CURRENT_YEAR: u32 = 2026;
 
 #[allow(clippy::test_attr_in_doctest)]
 /// Declare a test to run a part
