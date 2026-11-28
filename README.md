@@ -1,0 +1,125 @@
+# Advent of Code 2025
+
+An overcomplicated setup for getting inputs and benchmarking the solutions!
+
+# Results
+
+<!---BENCH_START--->
+
+Benchmark CPU: **32x AMD Ryzen 9 7950X3D 16-Core Processor**
+
+`|------------------------| 0/24 stars`
+
+| Day | Part 1 | Part 2 |
+|-----|--------|--------|
+| 01  | -      | -      |
+| 02  | -      | -      |
+| 03  | -      | -      |
+| 04  | -      | -      |
+| 05  | -      | -      |
+| 06  | -      | -      |
+| 07  | -      | -      |
+| 08  | -      | -      |
+| 09  | -      | -      |
+| 10  | -      | -      |
+| 11  | -      | -      |
+| 12  | -      | -      |
+
+<!---BENCH_END--->
+
+# Setup
+
+You need to create a file called `token.txt` in the root of this repo with your API key to be able to download
+puzzle inputs. You can get this from the session token while logged in on the website.
+
+# Solving
+
+- Create a solution with the format `day{n:02}.rs` in the `src/solutions` folder
+- Use the `#[parser]` and `#[solution(day = DAY, part = PART)]` macros to define the input parser and the solution function
+- Use `cargo run` to solve the latest solved day
+- Alternatively, use `cargo run solve <day>` to solve a specific day.
+
+# Benchmarks
+
+To update the benchmark, run `cargo run --release bench`.
+
+The benchmark runs the solution function for each part of each day, one after the other, and measures the average
+execution time and the peak heap usage.
+
+Heap usage is measured on the second call to each solver, so if you have some kind of `lazy_static` that gets allocated
+on the first run it will NOT be measured! Stack usage is also not measured.
+
+## GitHub Actions
+
+The benchmark can run automatically via GitHub Actions on every push to main. To enable this:
+
+1. Add your Advent of Code session token as a repository secret named `AOC_TOKEN` (Settings > Secrets and variables > Actions > New repository secret)
+2. The workflow will automatically run benchmarks and commit the updated README.md
+
+# Day Template
+
+```rust
+use crate::aoc::*;
+use derive_solution::{parser, solution};
+
+pub struct Input;
+
+#[parser]
+fn parse_input(input: &PuzzleInput) -> Input {
+    Input {}
+}
+
+#[solution(day = 1, part = 1)]
+fn solve_part_1(input: Input) -> i64 {
+    0
+}
+
+#[solution(day = 1, part = 2)]
+fn solve_part_2(input: Input) -> i64 {
+    0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::aoc_test;
+
+    const TEST_INPUT: &str = "";
+
+    #[test]
+    fn test_part_1() {
+        aoc_test!(1, 1, 3, TEST_INPUT);
+    }
+
+    #[test]
+    fn test_part_2() {
+        aoc_test!(1, 2, 6, TEST_INPUT);
+    }
+}
+```
+
+# Inner Workings
+
+The `#[parser]` macro generates a `From<&PuzzleInput>` implementation for the input type:
+
+```rust
+impl From<&PuzzleInput> for Input {
+    fn from(input: &PuzzleInput) -> Self {
+        parse_input(input).into()
+    }
+}
+```
+
+The `#[solution]` macro expands to something like this:
+
+```rust
+impl Solver<DAY, PART> for PuzzleInput {
+    type Input = Input;
+    fn solve(&self, input: Self::Input) -> Option<impl Display + Debug> {
+        Some(solve_part_1(input))
+    }
+}
+```
+
+Then, the build script detects all the solved days and wraps them all into a map of solver functions.
+
