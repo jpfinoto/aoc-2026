@@ -6,7 +6,7 @@ An overcomplicated setup for getting inputs and benchmarking the solutions!
 
 <!---BENCH_START--->
 
-Benchmark CPU: **32x AMD Ryzen 9 7950X3D 16-Core Processor**
+Benchmark CPU: **2x Neoverse-N2**
 
 `|------------------------| 0/24 stars`
 
