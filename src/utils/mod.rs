@@ -3,7 +3,10 @@ pub mod grid;
 use itertools::Itertools;
 
 pub fn get_cpu_name() -> String {
-    let s = sysinfo::System::new_with_specifics(sysinfo::RefreshKind::everything());
+    let Ok(s) = sysinfo::System::new_with_specifics(sysinfo::RefreshKind::everything()) else {
+        return "Unknown".to_string();
+    };
+
     s.cpus()
         .iter()
         .map(|cpu| cpu.brand().trim())
