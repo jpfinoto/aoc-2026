@@ -20,8 +20,8 @@ pub fn parser(_args: TokenStream, input: TokenStream) -> TokenStream {
     let name = &input.sig.ident;
 
     quote! {
-        impl From<&PuzzleInput> for #return_type {
-            fn from(input: &PuzzleInput) -> Self {
+        impl ::core::convert::From<&::aoc_toolkit::PuzzleInput> for #return_type {
+            fn from(input: &::aoc_toolkit::PuzzleInput) -> Self {
                 #name(input).into()
             }
         }
@@ -77,7 +77,7 @@ pub fn solution(args: TokenStream, input: TokenStream) -> TokenStream {
 
     let solution_impl = if args.unsolved {
         quote! {
-            impl Solver<#day, #part> for PuzzleInput {
+            impl ::aoc_toolkit::Solver<#day, #part> for crate::Aoc {
                 type Input = #arg_type;
                 fn solve(&self, input: Self::Input) -> Option<&'static str> {
                     None
@@ -86,7 +86,7 @@ pub fn solution(args: TokenStream, input: TokenStream) -> TokenStream {
         }
     } else {
         quote! {
-            impl Solver<#day, #part> for PuzzleInput {
+            impl ::aoc_toolkit::Solver<#day, #part> for crate::Aoc {
                 type Input = #arg_type;
                 fn solve(&self, input: Self::Input) -> Option<impl std::fmt::Display + std::fmt::Debug> {
                     Some(#name(input))

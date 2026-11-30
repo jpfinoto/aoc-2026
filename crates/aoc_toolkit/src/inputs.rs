@@ -1,4 +1,4 @@
-use crate::aoc::{CURRENT_YEAR, Day, PuzzleInput, PuzzleSource};
+use crate::aoc::{Day, PuzzleInput, PuzzleSource};
 use directories::ProjectDirs;
 use reqwest::header::COOKIE;
 use sha2::{Digest, Sha256};
@@ -23,8 +23,11 @@ fn hex_encode(bytes: &[u8]) -> String {
 }
 
 impl CachedOnlinePuzzleSource {
-    fn new_with_default_directory(config: Config) -> Result<Self, OnlinePuzzleSourceCreateError> {
-        let project_dirs = ProjectDirs::from("", "", env!("CARGO_PKG_NAME")).unwrap();
+    fn new_with_default_directory(
+        config: Config,
+        app_name: &str,
+    ) -> Result<Self, OnlinePuzzleSourceCreateError> {
+        let project_dirs = ProjectDirs::from("", "", app_name).unwrap();
 
         let token_hash = hex_encode(&Sha256::digest(config.api_token.as_bytes())[..10]);
 
@@ -48,7 +51,8 @@ impl CachedOnlinePuzzleSource {
         })
     }
 
-    pub fn new() -> Result<Self, OnlinePuzzleSourceCreateError> {
+    /// `app_name` names the cache directory; pass the binary's `env!("CARGO_PKG_NAME")`.
+    pub fn new(year: u32, app_name: &str) -> Result<Self, OnlinePuzzleSourceCreateError> {
         let path = std::env::current_dir()?.join("token.txt");
 
         let api_token = std::fs::read_to_string(path.clone())
@@ -59,10 +63,7 @@ impl CachedOnlinePuzzleSource {
             .trim()
             .to_string();
 
-        Self::new_with_default_directory(Config {
-            year: CURRENT_YEAR,
-            api_token,
-        })
+        Self::new_with_default_directory(Config { year, api_token }, app_name)
     }
 
     fn get_day_path(&self, day: Day) -> PathBuf {

@@ -1,6 +1,5 @@
-use crate::BenchmarkMap;
 use crate::aoc::{Day, Part};
-use crate::bench::BenchmarkResults;
+use crate::bench::{BenchmarkMap, BenchmarkResults};
 use crate::utils::get_cpu_name;
 use itertools::Itertools;
 use serde::{Deserialize, Serialize};

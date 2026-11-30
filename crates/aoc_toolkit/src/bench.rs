@@ -1,8 +1,17 @@
-use crate::PEAK_ALLOC;
+use crate::aoc::{Day, Part};
+use peak_alloc::PeakAlloc;
 use serde::{Deserialize, Serialize};
 use std::cmp::min;
+use std::collections::HashMap;
 use std::fmt::{Display, Formatter};
 use std::time::{Duration, Instant};
+
+/// Tracks peak heap usage for benchmarks. Declared here, it becomes the
+/// global allocator of any binary that links this crate.
+#[global_allocator]
+pub static PEAK_ALLOC: PeakAlloc = PeakAlloc;
+
+pub(crate) type BenchmarkMap = HashMap<(Day, Part), BenchmarkResults>;
 
 const TARGET_DURATION_PER_PART: Duration = Duration::from_secs(5);
 const MAX_RUNS: usize = 1_000_000_000;

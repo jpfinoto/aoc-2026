@@ -1,0 +1,21 @@
+[package]
+name = "aoc_toolkit"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+derive_solution = { path = "../derive_solution" }
+clap = { workspace = true }
+peak_alloc = { workspace = true }
+thiserror = { workspace = true }
+log = { workspace = true }
+pretty_env_logger = { workspace = true }
+directories = { workspace = true }
+serde = { workspace = true }
+toml = { workspace = true }
+sha2 = { workspace = true }
+reqwest = { workspace = true }
+itertools = { workspace = true }
+sysinfo = { workspace = true }
+anyhow = { workspace = true }

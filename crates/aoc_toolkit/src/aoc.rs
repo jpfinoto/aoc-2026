@@ -5,15 +5,12 @@ pub type Day = usize;
 pub type Part = usize;
 pub type SolverMap = HashMap<(Day, Part), Box<dyn Fn(&PuzzleInput) -> Option<String>>>;
 
-pub const CURRENT_YEAR: u32 = 2026;
-
 #[allow(clippy::test_attr_in_doctest)]
 /// Declare a test to run a part
 ///
-/// Usage:
-/// ```rust
-/// use crate::aoc::*;
-/// use derive_solution::{parser, solution};
+/// Usage (in a solution file; the binary crate must define `pub struct Aoc;` at its root):
+/// ```rust,ignore
+/// use aoc_toolkit::prelude::*;
 ///
 /// pub struct Input(Vec<u64>);
 ///
@@ -30,7 +27,6 @@ pub const CURRENT_YEAR: u32 = 2026;
 /// #[cfg(test)]
 /// mod tests {
 ///     use super::*;
-///     use crate::aoc_test;
 ///
 ///     #[test]
 ///     fn test_part_1() {
@@ -41,11 +37,13 @@ pub const CURRENT_YEAR: u32 = 2026;
 #[macro_export]
 macro_rules! aoc_test {
     ($day:expr, $part:literal, $expected:expr, $content:expr) => {
-        let puzzle_input: PuzzleInput = $content.into();
-        let result =
-            <PuzzleInput as Solver<$day, $part>>::solve(&puzzle_input, (&puzzle_input).into())
-                .expect("no result")
-                .to_string();
+        let puzzle_input: $crate::PuzzleInput = $content.into();
+        let result = <crate::Aoc as $crate::Solver<$day, $part>>::solve(
+            &crate::Aoc,
+            (&puzzle_input).into(),
+        )
+        .expect("no result")
+        .to_string();
         assert_eq!(result, $expected.to_string());
     };
 }

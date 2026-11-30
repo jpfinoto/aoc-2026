@@ -1,6 +1,5 @@
-use crate::BenchmarkMap;
 use crate::aoc::get_days_iter;
-use crate::bench::{BenchmarkResults, format_duration, format_memory};
+use crate::bench::{BenchmarkMap, BenchmarkResults, format_duration, format_memory};
 use crate::utils::get_cpu_name;
 use itertools::Itertools;
 use std::env::current_dir;

@@ -47,6 +47,7 @@ Inputs are downloaded once and cached in your OS cache directory, keyed by a has
   `#[solution(day = DAY, part = PART, unsolved)]`; it returns no answer and shows up as `-`
 - Use `cargo run` to solve the latest solved day
 - Alternatively, use `cargo run solve <day>` to solve a specific day.
+- Shared helpers for solutions (like `src/utils/grid.rs`) live in `src/utils`
 
 # Benchmarks
 
@@ -74,8 +75,7 @@ The benchmark can run automatically via GitHub Actions on every push to main. To
 # Day Template
 
 ```rust
-use crate::aoc::*;
-use derive_solution::{parser, solution};
+use aoc_toolkit::prelude::*;
 
 pub struct Input;
 
@@ -97,7 +97,6 @@ fn solve_part_2(input: Input) -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::aoc_test;
 
     const TEST_INPUT: &str = "";
 
@@ -115,6 +114,20 @@ mod tests {
 
 # Inner Workings
 
+## Project layout
+
+| Path                     | Contents                                            |
+|--------------------------|-----------------------------------------------------|
+| `src/`                   | This year's solutions (`src/solutions`) and helpers |
+| `crates/aoc_toolkit`     | Year-independent core                               |
+| `crates/derive_solution` | The `#[parser]` and `#[solution]` procedural macros |
+| `crates/aoc_build`       | Code generation used by `build.rs`                  |
+
+`src/main.rs` declares the `Aoc` marker type and hands the generated solver map to `aoc_toolkit::cli::run`, together
+with the year and the name used for the input cache directory.
+
+## Macros
+
 The `#[parser]` macro generates a `From<&PuzzleInput>` implementation for the input type:
 
 ```rust
@@ -128,7 +141,7 @@ impl From<&PuzzleInput> for Input {
 The `#[solution]` macro expands to something like this:
 
 ```rust
-impl Solver<DAY, PART> for PuzzleInput {
+impl aoc_toolkit::Solver<DAY, PART> for crate::Aoc {
     type Input = Input;
     fn solve(&self, input: Self::Input) -> Option<impl Display + Debug> {
         Some(solve_part_1(input))
@@ -136,7 +149,5 @@ impl Solver<DAY, PART> for PuzzleInput {
 }
 ```
 
-Then, the build script (`build.rs`) scans `src/solutions` for `dayNN.rs` files and generates a map of solver functions
-for both parts of each day. It does not declare the modules, so each day still has to be added to
-`src/solutions/mod.rs` by hand.
-
+`Solver` is implemented on `Aoc`, a type defined in this crate, because Rust doesn't allow implementing a trait from
+`aoc_toolkit` for a type that also comes from `aoc_toolkit` (the orphan rule).

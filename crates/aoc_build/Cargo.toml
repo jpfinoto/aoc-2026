@@ -1,0 +1,11 @@
+[package]
+name = "aoc_build"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+prettyplease = "0.3.0"
+quote = "1.0.47"
+regex = "1.13.2"
+syn = "3.0.10"

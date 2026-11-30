@@ -72,25 +72,43 @@ name = "aoc-2026"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "clap",
- "derive_solution",
- "directories",
+ "aoc_build",
+ "aoc_toolkit",
  "good_lp",
  "itertools",
  "lazy_static",
  "log",
  "pathfinding",
- "peak_alloc",
- "pretty_env_logger",
- "prettyplease 0.3.0",
- "quote",
  "rayon",
  "regex",
+ "smol_str",
+]
+
+[[package]]
+name = "aoc_build"
+version = "0.1.0"
+dependencies = [
+ "prettyplease 0.3.0",
+ "quote",
+ "regex",
+ "syn 3.0.10",
+]
+
+[[package]]
+name = "aoc_toolkit"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "derive_solution",
+ "directories",
+ "itertools",
+ "log",
+ "peak_alloc",
+ "pretty_env_logger",
  "reqwest",
  "serde",
  "sha2",
- "smol_str",
- "syn 3.0.10",
  "sysinfo",
  "thiserror",
  "toml",
