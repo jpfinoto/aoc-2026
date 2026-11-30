@@ -30,18 +30,32 @@ Benchmark CPU: **2x Neoverse-N2**
 # Setup
 
 You need to create a file called `token.txt` in the root of this repo with your API key to be able to download
-puzzle inputs. You can get this from the session token while logged in on the website.
+puzzle inputs. You can get this from the `session` cookie while logged in on the website. `token.txt` is gitignored.
+
+Inputs are downloaded once and cached in your OS cache directory, keyed by a hash of the token (e.g.
+`~/.cache/aoc-2026/<token-hash>/inputs/2026/<day>.txt` on Linux).
 
 # Solving
 
-- Create a solution with the format `day{n:02}.rs` in the `src/solutions` folder
-- Use the `#[parser]` and `#[solution(day = DAY, part = PART)]` macros to define the input parser and the solution function
+- Create a solution with the format `day{n:02}.rs` (e.g. `day01.rs`) in the `src/solutions` folder, see the
+  [day template](#day-template) below
+- Remember to declare the module in `src/solutions/mod.rs`. Your IDE should do this automatically when you create the
+  module.
+- Use the `#[parser]` and `#[solution(day = DAY, part = PART)]` macros to define the input parser and the solution
+  function
+- Each day file must define **both** parts, or the build fails. For a part you haven't solved yet, use
+  `#[solution(day = DAY, part = PART, unsolved)]`; it returns no answer and shows up as `-`
 - Use `cargo run` to solve the latest solved day
 - Alternatively, use `cargo run solve <day>` to solve a specific day.
 
 # Benchmarks
 
 To update the benchmark, run `cargo run --release bench`.
+
+To re-run a single day, run `cargo run --release bench <day>`. The results for the other days are taken from
+`.benchmark_cache.toml`. If the cache is missing or was made on a different CPU, all days are benchmarked again.
+
+Both commands rewrite the results table in this README between the `BENCH_START`/`BENCH_END` markers.
 
 The benchmark runs the solution function for each part of each day, one after the other, and measures the average
 execution time and the peak heap usage.
@@ -53,7 +67,8 @@ on the first run it will NOT be measured! Stack usage is also not measured.
 
 The benchmark can run automatically via GitHub Actions on every push to main. To enable this:
 
-1. Add your Advent of Code session token as a repository secret named `AOC_TOKEN` (Settings > Secrets and variables > Actions > New repository secret)
+1. Add your Advent of Code session token as a repository secret named `AOC_TOKEN` (Settings > Secrets and variables >
+   Actions > New repository secret)
 2. The workflow will automatically run benchmarks and commit the updated README.md
 
 # Day Template
@@ -121,5 +136,7 @@ impl Solver<DAY, PART> for PuzzleInput {
 }
 ```
 
-Then, the build script detects all the solved days and wraps them all into a map of solver functions.
+Then, the build script (`build.rs`) scans `src/solutions` for `dayNN.rs` files and generates a map of solver functions
+for both parts of each day. It does not declare the modules, so each day still has to be added to
+`src/solutions/mod.rs` by hand.
 

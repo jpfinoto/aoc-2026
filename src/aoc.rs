@@ -12,16 +12,30 @@ pub const CURRENT_YEAR: u32 = 2026;
 ///
 /// Usage:
 /// ```rust
-/// fn part_1(input: impl Lines) -> u64 {
-///     // implementation
-///     3159281
+/// use crate::aoc::*;
+/// use derive_solution::{parser, solution};
+///
+/// pub struct Input(Vec<u64>);
+///
+/// #[parser]
+/// fn parse_input(input: &PuzzleInput) -> Input {
+///     Input(input.get_lines().map(|l| l.parse().unwrap()).collect())
 /// }
 ///
-/// solution!(24, part_1)
+/// #[solution(day = 24, part = 1)]
+/// fn part_1(Input(numbers): Input) -> u64 {
+///     numbers.into_iter().sum()
+/// }
 ///
-/// #[test]
-/// fn test_part_1() {
-///     aoc_test!(24, 1, 3159281, "8172638174891\n19294378171");
+/// #[cfg(test)]
+/// mod tests {
+///     use super::*;
+///     use crate::aoc_test;
+///
+///     #[test]
+///     fn test_part_1() {
+///         aoc_test!(24, 1, 6, "1\n2\n3");
+///     }
 /// }
 /// ```
 #[macro_export]
