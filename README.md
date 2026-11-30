@@ -1,4 +1,4 @@
-# Advent of Code 2025
+# Advent of Code 2026
 
 An overcomplicated setup for getting inputs and benchmarking the solutions!
 
