@@ -111,6 +111,32 @@ impl<T: Eq> DenseGrid<T> {
     }
 }
 
+impl<T: TryFrom<char, Error = E>, E: std::fmt::Display> DenseGrid<T> {
+    pub fn from_dense_chars(data: &str) -> Result<DenseGrid<T>, String> {
+        let width = data
+            .lines()
+            .next()
+            .expect("there will always be at least one line")
+            .len();
+
+        let cells = data
+            .lines()
+            .flat_map(|line| line.chars().map(|c| T::try_from(c)))
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|err| err.to_string())?;
+
+        if !cells.len().is_multiple_of(width) {
+            return Err("number of cells is not a multiple of width".to_string());
+        }
+
+        Ok(DenseGrid {
+            width: width as i64,
+            height: cells.len() as i64 / width as i64,
+            cells,
+        })
+    }
+}
+
 impl XY {
     pub fn as_tuple(&self) -> (i64, i64) {
         (self.x, self.y)
@@ -193,6 +219,10 @@ impl XY {
         } else {
             None
         }
+    }
+
+    pub fn new(x: i64, y: i64) -> Self {
+        Self { x, y }
     }
 }
 
