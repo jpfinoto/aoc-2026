@@ -12,6 +12,7 @@ fn main() -> Result<(), String> {
         Config {
             year: 2026,
             app_name: env!("CARGO_PKG_NAME"),
+            solutions_dir: concat!(env!("CARGO_MANIFEST_DIR"), "/src/solutions"),
         },
     )
 }

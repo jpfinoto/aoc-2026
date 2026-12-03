@@ -1,27 +1,28 @@
 use crate::aoc::{Day, Part, PuzzleSource, SolverMap, get_days_iter};
 use crate::bench::{BenchmarkMap, benchmark};
 use crate::benchmark_cache::{get_cached_benchmarks, save_cached_benchmarks};
+use crate::create::create_day;
 use crate::inputs::CachedOnlinePuzzleSource;
 use crate::readme::update_readme;
 use clap::{Command, arg, command};
 use std::cell::LazyCell;
 use std::collections::HashMap;
 use std::iter;
+use std::path::Path;
 
 pub struct Config {
     /// The Advent of Code event year.
     pub year: u32,
     /// Name used for the input cache directory (usually `env!("CARGO_PKG_NAME")`).
     pub app_name: &'static str,
+    /// Directory with the `dayNN.rs` files
+    pub solutions_dir: &'static str,
 }
 
 pub fn run(solvers: SolverMap, config: Config) -> Result<(), String> {
     pretty_env_logger::formatted_builder()
         .filter_level(log::LevelFilter::Info)
         .init();
-
-    let puzzle_source = CachedOnlinePuzzleSource::new(config.year, config.app_name)
-        .expect("failed to configure puzzle source");
 
     let matches = command!()
         .subcommand(
@@ -34,7 +35,25 @@ pub fn run(solvers: SolverMap, config: Config) -> Result<(), String> {
                 .about("Solve a day")
                 .arg(arg!([day] "which day to solve")),
         )
+        .subcommand(
+            Command::new("create")
+                .about("Create a day from the template (defaults to the next day)")
+                .arg(arg!([day] "which day to create")),
+        )
         .get_matches();
+
+    if let Some(create_args) = matches.subcommand_matches("create") {
+        let day = match create_args.get_one::<String>("day") {
+            Some(day) => day
+                .parse::<Day>()
+                .map_err(|e| format!("invalid day {day:?}: {e}"))?,
+            None => get_last_day(&solvers).map_or(1, |day| day + 1),
+        };
+        return create_day(Path::new(config.solutions_dir), day);
+    }
+
+    let puzzle_source = CachedOnlinePuzzleSource::new(config.year, config.app_name)
+        .expect("failed to configure puzzle source");
 
     if let Some(bench_args) = matches.subcommand_matches("bench") {
         let benchmarks = {

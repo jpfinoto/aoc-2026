@@ -5,6 +5,7 @@ pub mod aoc;
 pub mod bench;
 mod benchmark_cache;
 pub mod cli;
+mod create;
 pub mod inputs;
 mod readme;
 mod utils;

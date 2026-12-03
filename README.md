@@ -37,10 +37,11 @@ Inputs are downloaded once and cached in your OS cache directory, keyed by a has
 
 # Solving
 
-- Create a solution with the format `day{n:02}.rs` (e.g. `day01.rs`) in the `src/solutions` folder, see the
-  [day template](#day-template) below
-- Remember to declare the module in `src/solutions/mod.rs`. Your IDE should do this automatically when you create the
-  module.
+- Run `cargo run create` to create the next day from the [day template](#day-template), or `cargo run create <day>`
+  for a specific day. This writes `src/solutions/day{n:02}.rs` with the day number filled in and declares the module
+  in `src/solutions/mod.rs`.
+- To create a day by hand, use the format `day{n:02}.rs` (e.g. `day01.rs`) in the `src/solutions` folder and declare
+  the module in `src/solutions/mod.rs`.
 - Use the `#[parser]` and `#[solution(day = DAY, part = PART)]` macros to define the input parser and the solution
   function
 - Each day file must define **both** parts, or the build fails. For a part you haven't solved yet, use
@@ -73,6 +74,9 @@ The benchmark can run automatically via GitHub Actions on every push to main. To
 2. The workflow will automatically run benchmarks and commit the updated README.md
 
 # Day Template
+
+`cargo run create` uses the template in `crates/aoc_toolkit/src/day_template.rs.txt`, with `{{day}}` replaced by the
+day number. For day 1 it looks like this:
 
 ```rust
 use aoc_toolkit::prelude::*;
