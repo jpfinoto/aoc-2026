@@ -9,18 +9,18 @@ regex = "1.13.2"
 log = "0.4.35"
 pretty_env_logger = "0.6.0"
 directories = "6.0.0"
-lazy_static = "1.5.1"
+#lazy_static = "1.5.1"
 serde = { version = "1.0.229", features = ["alloc", "derive"] }
 toml = { version = "1.2.3" }
 sha2 = "0.11.2"
 reqwest = { version = "0.13.5", features = ["blocking"] }
 itertools = "0.15.0"
 sysinfo = "0.40.4"
-rayon = "1.12.0"
-pathfinding = "4.16.0"
-smol_str = "0.3.7"
+#rayon = "1.12.0"
+#pathfinding = "4.16.0"
+#smol_str = "0.3.7"
 anyhow = "1.0.105"
-good_lp = { version = "1.15.3", default-features = false, features = ["microlp"] }
+#good_lp = { version = "1.15.3", default-features = false, features = ["microlp"] }
 
 [package]
 name = "aoc-2026"
@@ -29,15 +29,15 @@ edition = "2024"
 
 [dependencies]
 aoc_toolkit = { path = "crates/aoc_toolkit" }
-regex = { workspace = true }
-log = { workspace = true }
-lazy_static = { workspace = true }
+#regex = { workspace = true }
+#log = { workspace = true }
+#lazy_static = { workspace = true }
 itertools = { workspace = true }
-rayon = { workspace = true }
-pathfinding = { workspace = true }
-smol_str = { workspace = true }
-anyhow = { workspace = true }
-good_lp = { workspace = true }
+#rayon = { workspace = true }
+#pathfinding = { workspace = true }
+#smol_str = { workspace = true }
+#anyhow = { workspace = true }
+#good_lp = { workspace = true }
 
 [build-dependencies]
 aoc_build = { path = "crates/aoc_build" }
