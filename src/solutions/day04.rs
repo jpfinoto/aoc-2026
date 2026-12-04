@@ -1,12 +1,11 @@
 use aoc_toolkit::prelude::*;
 use itertools::Itertools;
-use std::iter::repeat_n;
 use std::str::FromStr;
 
 #[derive(Debug, PartialEq, Eq, Copy, Clone)]
 enum Letter {
     Known(char),
-    Illegible,
+    Any,
 }
 
 #[derive(Debug, Clone)]
@@ -17,15 +16,6 @@ struct Barcode {
 pub struct Input {
     instructions: Vec<Barcode>,
 }
-
-const OPTIONS: &[Letter] = &[
-    Letter::Known('r'),
-    Letter::Known('o'),
-    Letter::Known('y'),
-    Letter::Known('g'),
-    Letter::Known('b'),
-    Letter::Known('v'),
-];
 
 #[parser]
 fn parse_input(input: &PuzzleInput) -> Input {
@@ -39,46 +29,73 @@ fn parse_input(input: &PuzzleInput) -> Input {
 
 #[solution(day = 4, part = 1)]
 fn solve_part_1(input: Input) -> usize {
-    let mut total = 0;
+    input
+        .instructions
+        .into_iter()
+        .map(|barcode| {
+            let max_len = barcode.colors.len();
+            (1..=max_len)
+                .flat_map(|len| find_pattern(len, &barcode.colors))
+                .next()
+                .expect("no match found for barcode")
+                .len()
+        })
+        .sum()
+}
 
-    'outer: for barcode in input.instructions {
-        for len in 1..=barcode.colors.len() {
-            for pattern in repeat_n(OPTIONS.iter().cloned(), len).multi_cartesian_product() {
-                if generator_matches(&pattern, &barcode) {
-                    total += len;
-                    continue 'outer;
-                }
-            }
+#[solution(day = 4, part = 2)]
+fn solve_part_2(input: Input) -> usize {
+    let long_barcode = input
+        .instructions
+        .into_iter()
+        .flat_map(|barcode| barcode.colors)
+        .collect_vec();
+    let max_len = long_barcode.len();
+
+    for len in 1..max_len {
+        if find_pattern(len, &long_barcode).is_some() {
+            return len;
         }
-
-        panic!("no match found for barcode {barcode:?}");
     }
 
-    total
+    panic!("no match found for barcode")
 }
 
-#[solution(day = 4, part = 2, unsolved)]
-fn solve_part_2(input: Input) -> i64 {
-    0
-}
+fn find_pattern(len: usize, constraints: &[Letter]) -> Option<Vec<Letter>> {
+    #[cfg(debug_assertions)]
+    println!("find pattern of len {len} with constraints {constraints:?}");
 
-fn generator_matches(generator: &[Letter], barcode: &Barcode) -> bool {
-    barcode
-        .colors
-        .iter()
-        .zip(generator.iter().cycle())
-        //.inspect(|(a, b)| println!("{a:?} {b:?}"))
-        .all(|(a, b)| match (a, b) {
-            (Letter::Illegible, _) => true,
-            (Letter::Known(c), Letter::Known(d)) => c == d,
-            _ => false,
-        })
+    let mut pattern = vec![Letter::Any; len];
+
+    for chunk in &constraints.iter().chunks(len) {
+        #[cfg(debug_assertions)]
+        println!("pattern: {pattern:?}");
+
+        for (candidate, bound) in pattern.iter_mut().zip(chunk) {
+            match (&candidate, bound) {
+                // we don't care if the bound is any
+                (_, Letter::Any) => {}
+                // an unbound pattern gets bound
+                (Letter::Any, new_bound) => *candidate = *new_bound,
+                // if we're already bound, and we can't match the expected letter, fail
+                (Letter::Known(a), Letter::Known(b)) if a != b => {
+                    return None;
+                }
+                _ => {}
+            }
+        }
+    }
+
+    #[cfg(debug_assertions)]
+    println!("found: {pattern:?}");
+
+    Some(pattern)
 }
 
 impl From<char> for Letter {
     fn from(value: char) -> Self {
         match value {
-            '?' => Letter::Illegible,
+            '?' => Letter::Any,
             c => Letter::Known(c),
         }
     }
@@ -88,7 +105,7 @@ impl std::fmt::Display for Letter {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Letter::Known(c) => write!(f, "{}", c),
-            Letter::Illegible => write!(f, "?"),
+            Letter::Any => write!(f, "?"),
         }
     }
 }
@@ -107,16 +124,19 @@ impl FromStr for Barcode {
 mod tests {
     use super::*;
 
-    const TEST_INPUT: &str = "";
-
     #[test]
     fn test_part_1() {
         aoc_test!(4, 1, 2, "?rv");
-        aoc_test!(4, 1, 2, "o??v???y");
+        aoc_test!(4, 1, 5, "o??v???y");
     }
 
     #[test]
     fn test_part_2() {
-        aoc_test!(4, 2, 6, TEST_INPUT);
+        aoc_test!(
+            4,
+            2,
+            16,
+            "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r"
+        );
     }
 }
