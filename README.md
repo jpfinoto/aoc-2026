@@ -8,14 +8,14 @@ An overcomplicated setup for getting inputs and benchmarking the solutions!
 
 Benchmark CPU: **4x Neoverse-N2**
 
-`|#######-----------------| 7/24 stars`
+`|########----------------| 8/24 stars`
 
 | Day                          | Part 1            | Part 2            |
 |------------------------------|-------------------|-------------------|
-| [01](src/solutions/day01.rs) | 74.4µs / 41 KiB   | 73.5µs / 41 KiB   |
-| [02](src/solutions/day02.rs) | 4.5µs / 1 KiB     | 6.5µs / 1 KiB     |
-| [03](src/solutions/day03.rs) | 430.8µs / 48 KiB  | 100.2ms / 227 KiB |
-| [04](src/solutions/day04.rs) | 785.2ms / 194 KiB | -                 |
+| [01](src/solutions/day01.rs) | 74.9µs / 41 KiB   | 73.8µs / 41 KiB   |
+| [02](src/solutions/day02.rs) | 4.3µs / 1 KiB     | 6.6µs / 1 KiB     |
+| [03](src/solutions/day03.rs) | 429.1µs / 48 KiB  | 108.1ms / 227 KiB |
+| [04](src/solutions/day04.rs) | 966.9µs / 194 KiB | 9.3ms / 277 KiB   |
 | 05                           | -                 | -                 |
 | 06                           | -                 | -                 |
 | 07                           | -                 | -                 |
