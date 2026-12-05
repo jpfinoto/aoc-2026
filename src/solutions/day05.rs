@@ -52,20 +52,13 @@ fn solve_part_2(Input(buttons): Input) -> i64 {
     seen.insert(0);
 
     loop {
-        let mut got_new = false;
+        let initial_len = seen.len();
+
         for button in &buttons {
-            let new_values: Vec<_> = next_button(&seen, button).collect();
-
-            if !new_values.is_empty() {
-                #[cfg(debug_assertions)]
-                println!("Pushing {button:?} gives {new_values:?}");
-                got_new = true;
-            }
-
-            seen.extend(new_values);
+            seen.extend(next_button(seen.clone().into_iter(), button));
         }
 
-        if !got_new {
+        if seen.len() == initial_len {
             break;
         }
     }
@@ -73,10 +66,9 @@ fn solve_part_2(Input(buttons): Input) -> i64 {
     seen.into_iter().map(|n| n as i64).sum()
 }
 
-fn next_button(seen: &HashSet<i32>, button: &Button) -> impl Iterator<Item = i32> {
-    seen.iter()
-        .map(|&value| button.apply(value))
-        .filter(|&value| value <= MAX_DISPLAY_VALUE && !seen.contains(&value))
+fn next_button(seen: impl Iterator<Item = i32>, button: &Button) -> impl Iterator<Item = i32> {
+    seen.map(|value| button.apply(value))
+        .filter(|&value| value <= MAX_DISPLAY_VALUE)
 }
 
 impl Button {
