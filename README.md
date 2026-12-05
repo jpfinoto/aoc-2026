@@ -10,20 +10,20 @@ Benchmark CPU: **4x Neoverse-N2**
 
 `|##########--------------| 10/24 stars`
 
-| Day                          | Part 1            | Part 2           |
-|------------------------------|-------------------|------------------|
-| [01](src/solutions/day01.rs) | 74.6µs / 41 KiB   | 74.1µs / 41 KiB  |
-| [02](src/solutions/day02.rs) | 4.2µs / 1 KiB     | 6.5µs / 1 KiB    |
-| [03](src/solutions/day03.rs) | 427.8µs / 48 KiB  | 99.9ms / 227 KiB |
-| [04](src/solutions/day04.rs) | 969.2µs / 194 KiB | 9.3ms / 277 KiB  |
-| [05](src/solutions/day05.rs) | 94.2µs / 1 KiB    | 9.9ms / 128 KiB  |
-| 06                           | -                 | -                |
-| 07                           | -                 | -                |
-| 08                           | -                 | -                |
-| 09                           | -                 | -                |
-| 10                           | -                 | -                |
-| 11                           | -                 | -                |
-| 12                           | -                 | -                |
+| Day                          | Part 1            | Part 2            |
+|------------------------------|-------------------|-------------------|
+| [01](src/solutions/day01.rs) | 74.8µs / 41 KiB   | 74.2µs / 41 KiB   |
+| [02](src/solutions/day02.rs) | 4.3µs / 1 KiB     | 6.5µs / 1 KiB     |
+| [03](src/solutions/day03.rs) | 432.1µs / 48 KiB  | 108.1ms / 227 KiB |
+| [04](src/solutions/day04.rs) | 974.8µs / 194 KiB | 9.1ms / 277 KiB   |
+| [05](src/solutions/day05.rs) | 94.1µs / 1 KiB    | 10.2ms / 160 KiB  |
+| 06                           | -                 | -                 |
+| 07                           | -                 | -                 |
+| 08                           | -                 | -                 |
+| 09                           | -                 | -                 |
+| 10                           | -                 | -                 |
+| 11                           | -                 | -                 |
+| 12                           | -                 | -                 |
 
 <!---BENCH_END--->
 
