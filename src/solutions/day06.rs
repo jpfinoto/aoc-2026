@@ -18,6 +18,12 @@ const KNOWN_COORDS: [XY; 3] = [XY::new(47, 30), XY::new(29, 59), XY::new(56, 35)
 #[cfg(not(test))]
 const TARGET: i64 = 2026;
 
+struct SolutionState<'a> {
+    known: HashMap<XY, i64>,
+    pending: HashSet<i64>,
+    adjacency_list: &'a AdjacencyList,
+}
+
 #[solution(day = 6, part = 1)]
 fn solve_part_1(Input(connections): Input) -> i64 {
     let adjacency_list: AdjacencyList = build_adjacency(&connections);
@@ -38,36 +44,86 @@ fn solve_part_1(Input(connections): Input) -> i64 {
 }
 
 #[solution(day = 6, part = 2, unsolved)]
+#[allow(dead_code)]
 fn solve_part_2(Input(connections): Input) -> String {
     let adjacency_list: AdjacencyList = build_adjacency(&connections);
-    let max_size = *adjacency_list.keys().max().unwrap() + 100;
-    let distances_to_points: Vec<(XY, i64)> = (1..=3)
-        .map(|n| {
-            (
-                KNOWN_COORDS[(n as usize) - 1],
-                distance(TARGET, n, &adjacency_list),
-            )
-        })
+
+    let known = HashMap::from_iter(
+        KNOWN_COORDS
+            .iter()
+            .enumerate()
+            .map(|(i, p)| (*p, (i + 1) as i64)),
+    );
+    let mut pending: HashSet<i64> = adjacency_list.keys().copied().collect();
+    pending = pending
+        .difference(&known.values().copied().collect())
+        .copied()
         .collect();
 
-    all_points(max_size)
-        .filter(|p| satisfies_all(*p, &distances_to_points))
-        .map(|p| format!("{},{}", p.x, p.y))
-        .inspect(|p| println!("Found {p}"))
-        .last()
-        .expect("no point found")
+    let state = SolutionState {
+        known,
+        pending,
+        adjacency_list: &adjacency_list,
+    };
+
+    #[expect(unused)]
+    let next_state = state.collapse().unwrap();
+
+    "".to_string()
 }
 
-fn satisfies_all(p: XY, distances: &[(XY, i64)]) -> bool {
-    distances
-        .iter()
-        .all(|(p2, d)| (p - *p2).taxicab_length() == *d)
-}
+impl<'a> SolutionState<'a> {
+    /// returns an iterator of possible next collapses
+    fn collapse(&self) -> Option<SolutionState<'a>> {
+        let candidates: Vec<_> = self
+            .known
+            .keys()
+            .flat_map(|p| p.cardinal_neighbours())
+            .filter(|&p| !self.known.contains_key(&p))
+            .map(|p| (p, self.candidates_at(p)))
+            // .filter_map(|(p, options)| {
+            //     (options.len() == 1).then(|| (p, options.into_iter().next().unwrap()))
+            // })
+            .sorted_by_key(|(_, options)| options.len())
+            .collect();
 
-fn all_points(size: i64) -> impl Iterator<Item = XY> {
-    (0..size)
-        .cartesian_product(0..size)
-        .map(|(x, y)| XY { x, y })
+        println!("{candidates:?}");
+
+        // okay, now we have all candidates and what goes in them.
+        // we're trying to be deterministic here, so they should all be exactly collapsible
+        if candidates.is_empty() {
+            return None;
+        }
+
+        let next_pending = self.pending.clone();
+        // .difference(&candidates.iter().map(|(_, n)| *n).collect())
+        // .cloned()
+        // .collect();
+
+        Some(SolutionState {
+            known: self
+                .known
+                .iter()
+                .map(|(x, y)| (*x, *y))
+                // .chain(candidates)
+                .collect(),
+            pending: next_pending,
+            adjacency_list: self.adjacency_list,
+        })
+    }
+
+    /// returns the numbers could go into a cell
+    fn candidates_at(&self, p: XY) -> HashSet<i64> {
+        // get the intersection of the possible neighbours of all neighbours (not pending)
+        // if it has no collapsed neighbours this will return all pending numbers
+        println!("checking {p}");
+        p.cardinal_neighbours()
+            .flat_map(|p2| self.known.get(&p2).and_then(|n| self.adjacency_list.get(n)))
+            .fold(self.pending.clone(), |a, other| {
+                println!("{a:?} {other:?}");
+                a.intersection(other).cloned().collect()
+            })
+    }
 }
 
 fn find_corners(adj: &AdjacencyList) -> [i64; 4] {
