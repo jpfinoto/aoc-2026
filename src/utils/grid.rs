@@ -24,6 +24,14 @@ pub struct DenseGrid<T> {
 }
 
 impl<T: Clone> DenseGrid<T> {
+    pub fn from_element(element: T, width: usize, height: usize) -> DenseGrid<T> {
+        DenseGrid {
+            width: width as i64,
+            height: height as i64,
+            cells: vec![element; width * height],
+        }
+    }
+
     pub fn from_rows(rows: Vec<Vec<T>>) -> DenseGrid<T> {
         let width = rows[0].len() as i64;
         let height = rows.len() as i64;
@@ -221,7 +229,7 @@ impl XY {
         }
     }
 
-    pub fn new(x: i64, y: i64) -> Self {
+    pub const fn new(x: i64, y: i64) -> Self {
         Self { x, y }
     }
 }

@@ -104,8 +104,6 @@ fn find_squares_rotated(grid: &DenseGrid<Tile>, p1: XY) -> Vec<[XY; 4]> {
 mod tests {
     use super::*;
 
-    const TEST_INPUT: &str = "";
-
     #[test]
     fn test_part_1() {
         aoc_test!(
