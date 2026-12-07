@@ -20,7 +20,6 @@ sysinfo = "0.40.4"
 pathfinding = "4.16.0"
 smol_str = "0.3.7"
 anyhow = "1.0.105"
-#good_lp = { version = "1.15.3", default-features = false, features = ["microlp"] }
 
 [package]
 name = "aoc-2026"
@@ -38,8 +37,9 @@ regex = { workspace = true }
 pathfinding = { workspace = true }
 smol_str = { workspace = true }
 #anyhow = { workspace = true }
-#good_lp = { workspace = true }
+good_lp = { version = "1.15.3", default-features = false, features = ["microlp"] }
 gcd = "2.3.0"
+log = "0.4.35"
 
 [build-dependencies]
 aoc_build = { path = "crates/aoc_build" }

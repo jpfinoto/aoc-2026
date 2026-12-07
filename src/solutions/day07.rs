@@ -1,7 +1,7 @@
 use crate::utils::grid::XY;
 use aoc_toolkit::prelude::*;
-use gcd::Gcd;
 use lazy_static::lazy_static;
+use log::info;
 use regex::{Captures, Regex};
 use std::collections::HashMap;
 
@@ -20,35 +20,48 @@ pub struct Input(HashMap<String, Location>);
 
 #[solution(day = 7, part = 1)]
 fn solve_part_1(Input(map): Input) -> String {
-    let p = recursive_resolve("SHOVEL", &map);
+    let p = recursive_resolve_explicit("SHOVEL", &map).expect("should have explicit solution");
     format!("{},{}", p.x, p.y)
 }
 
 #[solution(day = 7, part = 2)]
 fn solve_part_2(Input(map): Input) -> String {
-    let p = recursive_resolve("X", &map);
+    let p = solve_implicit("X", &map);
 
     format!("{},{}", p.x, p.y)
 }
 
-fn normalise(v: XY) -> XY {
-    let gcd = v.x.unsigned_abs().gcd(v.y.unsigned_abs()) as i64;
-    XY::new(v.x / gcd, v.y / gcd)
+enum Solution {
+    Explicit(XY),
+    Implicit,
 }
 
-fn recursive_resolve(target: &str, map: &HashMap<String, Location>) -> XY {
+fn recursive_resolve_explicit(target: &str, map: &HashMap<String, Location>) -> Option<XY> {
     match map.get(target) {
         None => {
-            panic!("target not found: {target}");
+            // implicitly defined point!
+            None
         }
-        Some(Location::At(p)) => *p,
-        Some(Location::Offset(offset, p)) => recursive_resolve(p, map) + *offset,
+        Some(Location::At(p)) => Some(*p),
+        Some(Location::Offset(offset, p)) => {
+            recursive_resolve_explicit(p, map).map(|p| p + *offset)
+        }
         Some(Location::Between(a, b)) => {
-            let a = recursive_resolve(a, map);
-            let b = recursive_resolve(b, map);
-            (a + b) / 2
+            let a = recursive_resolve_explicit(a, map);
+            let b = recursive_resolve_explicit(b, map);
+            match (a, b) {
+                (Some(a), Some(b)) => Some((a + b) / 2),
+                _ => None,
+            }
         }
     }
+}
+
+fn solve_implicit(target: &str, input: &HashMap<String, Location>) -> XY {
+    info!("implicit: {}", target);
+    let mut vars = good_lp::variables!();
+    // good_lp::constraint!()
+    todo!()
 }
 
 #[parser]
