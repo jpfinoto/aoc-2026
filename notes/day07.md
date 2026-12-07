@@ -1,0 +1,6 @@
+Part 2
+
+lmao I thought you were looking for points that made an X...
+
+also I was ignoring points that didn't manage to compute their coords in part 1,
+and the point X doesn't compute of course.........
