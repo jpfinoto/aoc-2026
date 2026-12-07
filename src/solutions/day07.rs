@@ -1,14 +1,14 @@
 use crate::utils::grid::XY;
 use aoc_toolkit::prelude::*;
+use gcd::Gcd;
 use lazy_static::lazy_static;
 use regex::{Captures, Regex};
-use smol_str::SmolStr;
 use std::collections::HashMap;
 
 enum Location {
     At(XY),
-    Offset(XY, SmolStr),
-    Between(SmolStr, SmolStr),
+    Offset(XY, String),
+    Between(String, String),
 }
 
 lazy_static! {
@@ -16,34 +16,81 @@ lazy_static! {
         Regex::new(r"^(?<name>\w+) is (?:at (?<at>.*)|between (?<between1>.*) and (?<between2>.*)|(?<offset>.*) from (?<offset_point>.*))$").unwrap();
 }
 
-pub struct Input(HashMap<SmolStr, Location>);
+pub struct Input(HashMap<String, Location>);
 
 #[solution(day = 7, part = 1)]
-fn solve_part_1(input: Input) -> i64 {
-    0
+fn solve_part_1(Input(map): Input) -> String {
+    let p = recursive_resolve("SHOVEL", &map);
+    format!("{},{}", p.x, p.y)
 }
 
 #[solution(day = 7, part = 2)]
-fn solve_part_2(input: Input) -> i64 {
-    0
+fn solve_part_2(Input(map): Input) -> String {
+    let p = recursive_resolve("X", &map);
+
+    format!("{},{}", p.x, p.y)
+}
+
+fn normalise(v: XY) -> XY {
+    let gcd = v.x.unsigned_abs().gcd(v.y.unsigned_abs()) as i64;
+    XY::new(v.x / gcd, v.y / gcd)
+}
+
+fn recursive_resolve(target: &str, map: &HashMap<String, Location>) -> XY {
+    match map.get(target) {
+        None => {
+            panic!("target not found: {target}");
+        }
+        Some(Location::At(p)) => *p,
+        Some(Location::Offset(offset, p)) => recursive_resolve(p, map) + *offset,
+        Some(Location::Between(a, b)) => {
+            let a = recursive_resolve(a, map);
+            let b = recursive_resolve(b, map);
+            (a + b) / 2
+        }
+    }
 }
 
 #[parser]
 fn parse_input(input: &PuzzleInput) -> Input {
-    input
+    let map = input
         .get_lines()
-        .flat_map(|line| REGEX.captures(line))
+        .map(|line| REGEX.captures(line).expect("invalid line"))
         .map(|captures| {
-
+            (
+                captures.name("name").expect("no name").as_str().to_string(),
+                Location::from(&captures),
+            )
         })
+        .collect();
+
+    Input(map)
 }
 
-impl From<&Captures> for Location {
+impl<'a> From<&Captures<'a>> for Location {
     fn from(value: &Captures) -> Self {
         if let Some(at) = value.name("at") {
-            Location::At(at.parse().unwrap())
+            Location::At(point_from_str(at.as_str()).expect("invalid point"))
+        } else if let Some(a) = value.name("between1")
+            && let Some(b) = value.name("between2")
+        {
+            Location::Between(a.as_str().into(), b.as_str().into())
+        } else if let Some(offset) = value.name("offset") {
+            let point = point_from_str(offset.as_str()).expect("invalid point");
+            Location::Offset(point, value.name("offset_point").unwrap().as_str().into())
+        } else {
+            panic!("invalid location")
         }
     }
+}
+
+fn point_from_str(value: &str) -> Option<XY> {
+    value.split_once(',').and_then(|(x, y)| {
+        Some(XY {
+            x: x.parse().ok()?,
+            y: y.parse().ok()?,
+        })
+    })
 }
 
 #[cfg(test)]

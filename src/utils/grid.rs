@@ -2,7 +2,7 @@ use itertools::Itertools;
 use std::collections::HashSet;
 use std::fmt::Formatter;
 use std::iter;
-use std::ops::{Add, Mul, Sub};
+use std::ops::{Add, Div, Mul, Sub};
 
 pub type Direction = XY;
 pub const DIR_UP: Direction = XY { x: 0, y: -1 };
@@ -232,6 +232,11 @@ impl XY {
     pub const fn new(x: i64, y: i64) -> Self {
         Self { x, y }
     }
+
+    /// 2d cross product (matrix determinant)
+    pub fn cross(&self, oth: XY) -> i64 {
+        self.x * oth.y - self.y * oth.x
+    }
 }
 
 impl Add for XY {
@@ -260,6 +265,16 @@ impl Mul<i64> for XY {
         XY {
             x: self.x * rhs,
             y: self.y * rhs,
+        }
+    }
+}
+
+impl Div<i64> for XY {
+    type Output = XY;
+    fn div(self, rhs: i64) -> Self::Output {
+        XY {
+            x: self.x / rhs,
+            y: self.y / rhs,
         }
     }
 }

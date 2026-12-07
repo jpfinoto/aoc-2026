@@ -39,6 +39,7 @@ pathfinding = { workspace = true }
 smol_str = { workspace = true }
 #anyhow = { workspace = true }
 #good_lp = { workspace = true }
+gcd = "2.3.0"
 
 [build-dependencies]
 aoc_build = { path = "crates/aoc_build" }
