@@ -1,3 +1,4 @@
+#![expect(unused)]
 use crate::utils::grid::XY;
 use aoc_toolkit::prelude::*;
 use itertools::Itertools;
