@@ -1,3 +1,4 @@
+#![expect(unused)]
 use crate::utils::grid::XY;
 use aoc_toolkit::prelude::*;
 use lazy_static::lazy_static;
@@ -24,7 +25,8 @@ fn solve_part_1(Input(map): Input) -> String {
     format!("{},{}", p.x, p.y)
 }
 
-#[solution(day = 7, part = 2)]
+#[solution(day = 7, part = 2, unsolved)]
+#[expect(dead_code)]
 fn solve_part_2(Input(map): Input) -> String {
     let p = solve_implicit("X", &map);
 
