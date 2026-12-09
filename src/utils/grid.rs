@@ -16,7 +16,7 @@ pub struct XY {
     pub y: i64,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
 pub struct DenseGrid<T> {
     width: i64,
     height: i64,
