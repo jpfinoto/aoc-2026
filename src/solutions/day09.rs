@@ -1,6 +1,7 @@
 use crate::utils::grid::{DenseGrid, XY};
 use crate::utils::tile_enum::tile_enum;
 use aoc_toolkit::prelude::*;
+use rayon::prelude::*;
 use std::collections::HashSet;
 use std::hash::Hash;
 
@@ -25,7 +26,7 @@ fn parse_input(input: &PuzzleInput) -> Input {
     Input(DenseGrid::from_dense_chars(input.get_raw()).expect("Failed to parse input"))
 }
 
-#[solution(day = 9, part = 1, unsolved)]
+#[solution(day = 9, part = 1)]
 fn solve_part_1(Input(input): Input) -> i64 {
     let mut grid = input;
     solve_while_possible(&mut grid);
@@ -80,7 +81,7 @@ fn solve_fully(mut grid: DenseGrid<BoardTile>) -> Option<DenseGrid<BoardTile>> {
 
                     // if it finds an impossible condition then this is not a valid successor
                     if !solve_while_possible(&mut new_grid) {
-                        println!("Impossible");
+                        // println!("Impossible");
                         return None;
                     }
 
@@ -93,7 +94,7 @@ fn solve_fully(mut grid: DenseGrid<BoardTile>) -> Option<DenseGrid<BoardTile>> {
                     if let Some(island) = find_island(&new_state)
                         && island.len() != new_state.total_wire_tiles
                     {
-                        println!("Culled because of island");
+                        // println!("Culled because of island");
                         None
                     } else {
                         Some(new_state)
@@ -101,7 +102,7 @@ fn solve_fully(mut grid: DenseGrid<BoardTile>) -> Option<DenseGrid<BoardTile>> {
                 })
                 .collect::<Vec<_>>()
         },
-        |state| find_first_unsolved(&state.grid).is_none() && is_fully_connected(&state),
+        |state| find_first_unsolved(&state.grid).is_none() && is_fully_connected(state),
     );
 
     result.and_then(|states| states.into_iter().last().map(|state| state.grid))
@@ -129,7 +130,8 @@ fn find_island(state: &State) -> Option<HashSet<XY>> {
         .grid
         .items()
         .filter_map(|(pos, tile)| matches!(tile, BoardTile::CornerTopLeft).then_some(pos))
-        .find_map(|pos| {
+        .par_bridge()
+        .find_map_any(|pos| {
             let (visited, open_connections) = flood_fill(pos, &state.grid);
             if !open_connections {
                 // a fully connected island has no connections
@@ -143,7 +145,6 @@ fn find_island(state: &State) -> Option<HashSet<XY>> {
 fn flood_fill(start: XY, grid: &DenseGrid<BoardTile>) -> (HashSet<XY>, bool) {
     let mut visited = HashSet::<XY>::new();
     let mut pending = vec![start];
-    let mut open_connections = false;
 
     while let Some(next) = pending.pop() {
         if visited.contains(&next) {
@@ -161,8 +162,7 @@ fn flood_fill(start: XY, grid: &DenseGrid<BoardTile>) -> (HashSet<XY>, bool) {
         if matches!(tile, BoardTile::MissingTrace) {
             // we could still connect to something
             // so we mark the open connection but don't count it
-            open_connections = true;
-            continue;
+            return (visited, true);
         }
 
         // tils is valid so we count it
@@ -190,7 +190,7 @@ fn flood_fill(start: XY, grid: &DenseGrid<BoardTile>) -> (HashSet<XY>, bool) {
         }
     }
 
-    (visited, open_connections)
+    (visited, false)
 }
 
 enum SolutionStatus {
