@@ -8,19 +8,19 @@ An overcomplicated setup for getting inputs and benchmarking the solutions!
 
 Benchmark CPU: **4x Neoverse-N2**
 
-`|##############----------| 14/24 stars`
+`|###############---------| 15/24 stars`
 
 | Day                          | Part 1            | Part 2             |
 |------------------------------|-------------------|--------------------|
-| [01](src/solutions/day01.rs) | 74.9µs / 41 KiB   | 73.8µs / 41 KiB    |
+| [01](src/solutions/day01.rs) | 76.8µs / 41 KiB   | 73.6µs / 41 KiB    |
 | [02](src/solutions/day02.rs) | 4.9µs / 1 KiB     | 6.5µs / 1 KiB      |
-| [03](src/solutions/day03.rs) | 429.0µs / 48 KiB  | 99.9ms / 227 KiB   |
-| [04](src/solutions/day04.rs) | 993.5µs / 194 KiB | 9.1ms / 277 KiB    |
-| [05](src/solutions/day05.rs) | 94.1µs / 1 KiB    | 10.1ms / 160 KiB   |
-| [06](src/solutions/day06.rs) | 365.5ms / 458 KiB | -                  |
-| [07](src/solutions/day07.rs) | 618.9µs / 113 KiB | -                  |
-| [08](src/solutions/day08.rs) | 1.7µs / 32 bytes  | 364.8ms / 32 bytes |
-| 09                           | -                 | -                  |
+| [03](src/solutions/day03.rs) | 429.7µs / 48 KiB  | 101.9ms / 227 KiB  |
+| [04](src/solutions/day04.rs) | 986.7µs / 194 KiB | 9.7ms / 277 KiB    |
+| [05](src/solutions/day05.rs) | 93.0µs / 1 KiB    | 10.2ms / 160 KiB   |
+| [06](src/solutions/day06.rs) | 483.1ms / 458 KiB | -                  |
+| [07](src/solutions/day07.rs) | 621.1µs / 113 KiB | -                  |
+| [08](src/solutions/day08.rs) | 1.7µs / 32 bytes  | 365.5ms / 32 bytes |
+| [09](src/solutions/day09.rs) | 5.0ms / 576 KiB   | -                  |
 | 10                           | -                 | -                  |
 | 11                           | -                 | -                  |
 | 12                           | -                 | -                  |
