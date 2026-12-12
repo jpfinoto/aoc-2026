@@ -37,7 +37,7 @@ fn solve_part_1(Input(input): Input) -> i64 {
     grid_score(&grid)
 }
 
-#[solution(day = 9, part = 2)]
+#[solution(day = 9, part = 2, slow)]
 fn solve_part_2(Input(input): Input) -> i64 {
     let result = solve_fully(input);
 

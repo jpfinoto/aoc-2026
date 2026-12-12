@@ -39,6 +39,9 @@ struct SolutionArgs {
 
     #[darling(default)]
     unsolved: bool,
+
+    #[darling(default)]
+    slow: bool,
 }
 
 #[proc_macro_attribute]
@@ -75,21 +78,39 @@ pub fn solution(args: TokenStream, input: TokenStream) -> TokenStream {
     let day = args.day;
     let part = args.part;
 
-    let solution_impl = if args.unsolved {
-        quote! {
-            impl ::aoc_toolkit::Solver<#day, #part> for crate::Aoc {
-                type Input = #arg_type;
-                fn solve(&self, input: Self::Input) -> Option<&'static str> {
-                    None
+    let solution_impl = match (args.unsolved, args.slow) {
+        (true, true) => {
+            panic!()
+        }
+        (true, false) => {
+            quote! {
+                impl ::aoc_toolkit::Solver<#day, #part> for crate::Aoc {
+                    type Input = #arg_type;
+                    fn solve(&self, input: Self::Input) -> Option<&'static str> {
+                        None
+                    }
                 }
             }
         }
-    } else {
-        quote! {
-            impl ::aoc_toolkit::Solver<#day, #part> for crate::Aoc {
-                type Input = #arg_type;
-                fn solve(&self, input: Self::Input) -> Option<impl std::fmt::Display + std::fmt::Debug> {
-                    Some(#name(input))
+        (false, true) => {
+            quote! {
+                impl ::aoc_toolkit::Solver<#day, #part> for crate::Aoc {
+                    type Input = #arg_type;
+                    fn solve(&self, input: Self::Input) -> Option<&'static str> {
+                        None
+                    }
+                }
+
+                #[cfg_attr(not(test), expect(dead_code))]
+            }
+        }
+        (false, false) => {
+            quote! {
+                impl ::aoc_toolkit::Solver<#day, #part> for crate::Aoc {
+                    type Input = #arg_type;
+                    fn solve(&self, input: Self::Input) -> Option<impl std::fmt::Display + std::fmt::Debug> {
+                        Some(#name(input))
+                    }
                 }
             }
         }
